@@ -17,27 +17,39 @@ class TestCreateUser:
                    and email == response.json().get("user").get("email") \
                    and name == response.json().get("user").get("name")
 
-    @allure.title("Создаем юзера используя существующую почту или пароль или имя")
+    @allure.title("Создаем юзера используя существующую пароль или имя")
     @pytest.mark.parametrize(
-        "param, expected_status_code",
+        "param",
         [
-            ("email", 403),
-            ("password", 200),
-            ("name", 200),
+            "password",
+            "name",
         ]
     )
-    def test_create_user_with_existing_param(
-            self, burger_api, new_user, delete_user_after_test,
-            param, expected_status_code,
+    def test_create_user_with_existing_name_or_password(
+            self, burger_api, new_user, delete_user_after_test, param,
     ):
         param_dict = DataHelper.generate_user_data()
         param_dict[param] = new_user["data"][param]
 
         with allure.step(f"Создаем нового юзера : {param_dict}"):
             response = burger_api.create_user(payload=param_dict)
-            if expected_status_code == 200:
-                delete_user_after_test(response)
-            assert expected_status_code == response.status_code
+            delete_user_after_test(response)
+            print("response", response.json())
+            assert 200 == response.status_code and \
+                   {'email': param_dict["email"], 'name': param_dict["name"]} == response.json()["user"]
+
+
+    @allure.title("Создаем юзера используя существующую почту")
+    def test_create_user_with_existing_param(
+            self, burger_api, new_user, delete_user_after_test,
+    ):
+        param_dict = DataHelper.generate_user_data()
+        param_dict["email"] = new_user["data"]["email"]
+        with allure.step(f"Создаем нового юзера : {param_dict}"):
+            response = burger_api.create_user(payload=param_dict)
+            print(response.json())
+            assert 403 == response.status_code and CreateUser.EXIST_EMAIL == response.json()
+
 
     @allure.title("Создаем юзера без почты или пароль или имя")
     @pytest.mark.parametrize(

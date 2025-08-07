@@ -10,7 +10,7 @@ class TestLoginUser:
     @allure.title("Логинимся существующим юзером")
     def test_login_existing_user(self, burger_api, new_user):
         response = burger_api.login_user(payload=new_user["data"])
-        assert 200 == response.status_code
+        assert 200 == response.status_code and LoginUser.SUCCESS_KEY == list(response.json().keys())
 
     @allure.title("Логинимся юзером используя несуществующую почту или пароль")
     @pytest.mark.parametrize(
